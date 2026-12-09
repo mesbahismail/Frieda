@@ -117,7 +117,7 @@ export default function BudgetPage() {
           <>
             <DateRangeButton value={range} onChange={setRange} />
             <button type="button" className={primaryAction} onClick={() => setEditing(true)}>
-              <Pencil /> Edit budget
+              <Pencil /> Edit<span className="max-md:hidden"> budget</span>
             </button>
           </>
         }
@@ -126,15 +126,15 @@ export default function BudgetPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="grid min-w-0 gap-6 lg:grid-rows-[auto_minmax(0,1fr)]">
           <Panel title="Budget this month">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-baseline gap-2">
-                <Money value={spent} className="text-[34px] leading-none sm:text-[38px]" />
-                <span className="text-[18px] text-[#9a9a9a]">/${limit.toLocaleString("de-DE")}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+              <div className="flex items-baseline gap-1.5 sm:gap-2">
+                <Money value={spent} className="text-[30px] leading-none sm:text-[38px]" />
+                <span className="text-[15px] text-[#9a9a9a] sm:text-[18px]">/${limit.toLocaleString("de-DE")}</span>
               </div>
               {spent > limit ? (
-                <Pill className="bg-[#5a1424] text-[#ff6b81]">{money(spent - limit)} Over</Pill>
+                <Pill className="bg-[#5a1424] text-[#ff6b81] max-sm:h-7 max-sm:px-2.5 max-sm:text-[13px]">{money(spent - limit)} Over</Pill>
               ) : (
-                <Pill>{money(limit - spent)} Left</Pill>
+                <Pill className="max-sm:h-7 max-sm:px-2.5 max-sm:text-[13px]">{money(limit - spent)} Left</Pill>
               )}
             </div>
             <ProgressBar value={spent} max={limit} className="mt-6" />

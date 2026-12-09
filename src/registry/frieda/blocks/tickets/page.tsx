@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { ChevronLeft, CircleCheck, Download, Ellipsis, FileText, MessageSquarePlus, Plus, RotateCcw, Search, Trash2 } from "lucide-react"
+import { CircleCheck, Download, Ellipsis, FileText, MessageSquarePlus, Plus, RotateCcw, Search, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
@@ -379,7 +379,15 @@ function TicketsView() {
         </section>
 
         {/* Conversation */}
-        <section className={cn("frieda-card relative min-h-[560px] flex-col overflow-hidden", mobileChat ? "flex" : "hidden lg:flex")}>
+        <section
+          className={cn(
+            "frieda-card relative min-h-[560px] flex-col overflow-hidden",
+            // Phones: the open conversation takes the whole screen, like the app design.
+            "max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:min-h-0 max-lg:rounded-none max-lg:border-0 max-lg:bg-[#2b2d2d] max-lg:bg-none max-lg:pt-[env(safe-area-inset-top)]",
+            mobileChat ? "flex" : "hidden lg:flex"
+          )}
+        >
+          <div aria-hidden className="pointer-events-none absolute top-1/3 -right-24 size-80 rounded-full bg-teal/10 blur-3xl lg:hidden" />
           {ticket ? (
             <ChatProvider
               currentUser={supportMe}
@@ -398,9 +406,6 @@ function TicketsView() {
             >
               <header className="relative flex items-center gap-3 border-b border-white/[0.06] px-4 py-[18px] sm:px-[22px]">
                 <div className="pointer-events-none absolute -bottom-10 left-1/3 h-24 w-2/3 rounded-full bg-teal/20 blur-3xl" />
-                <button type="button" aria-label="Back to tickets" onClick={() => setMobileChat(false)} className="grid size-8 place-items-center rounded-lg text-subtle hover:text-white lg:hidden">
-                  <ChevronLeft className="size-5" />
-                </button>
                 <PersonAvatar id={support.id} name={support.name} tone="purple" className="size-[46px]" />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[16px]">{support.name}</div>
@@ -409,11 +414,11 @@ function TicketsView() {
                   </div>
                 </div>
                 {closed ? (
-                  <button type="button" className={cn(outlineAction, "relative")} onClick={() => setStatus("open")}>
+                  <button type="button" className={cn(outlineAction, "relative max-lg:hidden")} onClick={() => setStatus("open")}>
                     <RotateCcw /> <span className="hidden sm:inline">Reopen ticket</span>
                   </button>
                 ) : (
-                  <button type="button" className={cn(outlineAction, "relative")} onClick={() => setStatus("closed")}>
+                  <button type="button" className={cn(outlineAction, "relative max-lg:hidden")} onClick={() => setStatus("closed")}>
                     <CircleCheck /> <span className="hidden sm:inline">Close ticket</span>
                   </button>
                 )}
@@ -422,6 +427,9 @@ function TicketsView() {
                     <Ellipsis />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem className="lg:hidden" onSelect={() => setStatus(closed ? "open" : "closed")}>
+                      {closed ? <RotateCcw /> : <CircleCheck />} {closed ? "Reopen ticket" : "Close ticket"}
+                    </DropdownMenuItem>
                     <DropdownMenuItem onSelect={transcript}>
                       <Download /> Download transcript
                     </DropdownMenuItem>
@@ -442,11 +450,19 @@ function TicketsView() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <button
+                  type="button"
+                  aria-label="Back to tickets"
+                  onClick={() => setMobileChat(false)}
+                  className={cn(outlineAction, "relative w-[38px] px-0 lg:hidden")}
+                >
+                  <X />
+                </button>
               </header>
 
               <div className="px-[22px] pt-3 text-center text-[13px] text-subtle sm:hidden">{ticket.title}</div>
 
-              <div ref={containerRef} role="log" aria-live="polite" aria-label={`Conversation about ${ticket.title}`} className="frieda-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-16 sm:px-[67px]">
+              <div ref={containerRef} role="log" aria-live="polite" aria-label={`Conversation about ${ticket.title}`} className="frieda-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-16 sm:px-[67px]">
                 <div className="flex flex-col gap-6">
                   {mounted && messages.map((m) =>
                     m.isSystem ? (
@@ -473,7 +489,7 @@ function TicketsView() {
                 </div>
               )}
 
-              <div className="shrink-0 px-2 pb-5 sm:px-[52px]">
+              <div className="shrink-0 px-2 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-[52px]">
                 {closed ? (
                   <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[#1b1b1b] px-4 py-3 text-[14px] text-subtle">
                     This ticket is closed.

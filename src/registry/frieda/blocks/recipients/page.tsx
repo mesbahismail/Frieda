@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   ArrowDownLeft,
@@ -158,7 +159,7 @@ function RecipientsView() {
   const [query, setQuery] = React.useState("")
   const [onlyFavorites, setOnlyFavorites] = React.useState(false)
   const [sort, setSort] = React.useState<SortId>("az")
-  const [dialog, setDialog] = React.useState<"new" | "edit" | null>(null)
+  const [dialog, setDialog] = React.useState<"edit" | null>(null)
   const [deleting, setDeleting] = React.useState(false)
   const amount = useAmountDialog()
   const profileRef = React.useRef<HTMLDivElement>(null)
@@ -229,9 +230,9 @@ function RecipientsView() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <button type="button" className={primaryAction} onClick={() => setDialog("new")}>
+            <Link href="/recipients/new" className={primaryAction}>
               <UserPlus /> New
-            </button>
+            </Link>
           </>
         }
       />

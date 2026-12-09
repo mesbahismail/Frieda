@@ -12,9 +12,11 @@
 
 Frieda is a dark finance SaaS dashboard built with [shadcn/ui](https://ui.shadcn.com)
 and [chatcn](https://github.com/leonickson1/chatcn). It ships as a free
-[shadcn registry](https://ui.shadcn.com/docs/registry). It has 13 screens plus an
+[shadcn registry](https://ui.shadcn.com/docs/registry). It has 16 screens plus an
 app shell with ⌘K search, notifications, a widgets center and the Frieda AI
-assistant. Every button works and the demo runs on mock data.
+assistant. Every button works and the demo runs on mock data. On phones it
+switches to the mobile design: a compact top bar, a menu drawer, full-screen
+chats and back-arrow headers on the step-by-step pages.
 
 Stack: Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · shadcn/ui (Radix,
 Nova preset) · chatcn · lucide-react · sonner.
@@ -25,6 +27,7 @@ Nova preset) · chatcn · lucide-react · sonner.
 | --- | --- | --- |
 | `/` | `dashboard` | Balance, money flow rings, activity, goals gauge, cards, quick links, recent transactions, quick transfer |
 | `/wallet` | `wallet` | Total balance chart, top spenders, top earners, top recipients |
+| `/wallet/add` | `add-money` | Add money in three steps (method, amount, review): card details, fees, currency conversion, success screen |
 | `/cards` | `cards` | Card carousel (top up, details, freeze, edit, delete), top earners, card budget, recent transactions |
 | `/cards/new` | `add-card` | Live card preview, color picker, validated card form |
 | `/transactions` | `transactions` | Grouped transactions with filters, spending donut, budget, CSV report |
@@ -32,10 +35,12 @@ Nova preset) · chatcn · lucide-react · sonner.
 | `/documents` | `documents` | Grid and list views, sorting, drag-and-drop upload, preview, rename, share, delete |
 | `/budget` | `budget` | Monthly budget, latest transactions, spending pie, budget history, edit budget |
 | `/recipients` | `recipients` | A–Z list with search, favorites and sorting, profile with send, request, gift, edit, delete |
+| `/recipients/new` | `new-recipient` | Recipient details, country code, avatar picker, bank details, success screen |
 | `/rewards` | `rewards` | Points, add points, order again, award shelves, redeem |
 | `/help` | `help` | Ticket stats, ticket tabs, response rate, FAQ, new ticket |
 | `/help/tickets` | `tickets` | Support chat on chatcn: replies, reactions, edit, pin, attachments, voice input, typing indicator, close and reopen |
 | `/settings` | `settings` | Profile, preferences, notifications, security, demo data reset |
+| `/login` | `login` | Welcome back sign-in with password, Google and create account (outside the app shell) |
 
 Every date range menu changes the numbers on its page. Cards, recipients,
 favorites, pinned widgets, points, orders, your budget, tickets and chats are
@@ -101,10 +106,10 @@ All items are in [`registry.json`](registry.json). The sources are in
 - **Foundation:** `theme`, `font-poppins`, `lib`, `avatars`
 - **Chat:** `chat` (chatcn)
 - **Components:** `ui-kit` (panels, page header, charts, bank cards,
-  transactions, dialogs, avatars, product art, document thumbnails)
-- **Blocks:** `app-shell`, `dashboard`, `wallet`, `cards`, `add-card`,
-  `transactions`, `analytics`, `documents`, `budget`, `recipients`, `rewards`,
-  `help`, `tickets`, `settings`
+  transactions, dialogs, avatars, product art, document thumbnails, flow steps)
+- **Blocks:** `app-shell`, `dashboard`, `wallet`, `add-money`, `cards`,
+  `add-card`, `transactions`, `analytics`, `documents`, `budget`, `recipients`,
+  `new-recipient`, `rewards`, `help`, `tickets`, `settings`, `login`
 - **Everything:** `app` (tagged `freebie`, `price: "free"`)
 
 ### About the `chat` item
@@ -116,6 +121,8 @@ the components and publishes the CSS as a record, so the `@frieda/chat` item
 installs cleanly. `scripts/registry-css.mjs` generates it.
 
 ## Develop
+
+Needs Node.js 22.12 or newer (Tailwind CSS 4.3 loads an ES module with `require`).
 
 ```bash
 npm install

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowDown,
@@ -10,6 +11,7 @@ import {
   CreditCard,
   Globe,
   MailOpen,
+  Plus,
   ShoppingCart,
   Ticket,
   Trophy,
@@ -18,6 +20,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { cn } from "@/lib/utils"
 import { activity, balance, goal, personById, quickTransfer, user } from "@/registry/frieda/lib/data"
 import { useFrieda } from "@/registry/frieda/lib/store"
 import { useAmountDialog } from "@/registry/frieda/components/frieda/amount-dialog"
@@ -60,8 +63,14 @@ export function QuickLinks({ items }: { items: { icon: LucideIcon; label: string
   return (
     <div className="@container">
       <div className="grid grid-cols-3 gap-x-2 gap-y-5 @[340px]:grid-cols-4">
-        {items.map(({ icon: Icon, label, onClick }) => (
-          <button key={label} type="button" onClick={onClick} className="group flex flex-col items-center gap-2.5 text-[13px] text-[#c4c4c4] transition-colors hover:text-white">
+        {items.map(({ icon: Icon, label, onClick }, i) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            // Two full rows of three on narrow cards, like the phone design.
+            className={cn("group flex flex-col items-center gap-2.5 text-[13px] text-[#c4c4c4] transition-colors hover:text-white", i >= 6 && "@max-[339px]:hidden")}
+          >
             <span className="grid size-[46px] place-items-center rounded-[12px] bg-teal-deep text-[#3ad6be] transition-[transform,background-color] group-hover:-translate-y-0.5 group-hover:bg-[#0b6d63]">
               <Icon className="size-[22px]" strokeWidth={1.7} />
             </span>
@@ -107,9 +116,17 @@ export default function DashboardPage() {
           {/* Balance + activity */}
           <section className="frieda-card grid min-w-0 overflow-hidden lg:grid-cols-[326px_minmax(0,1fr)]">
             <div className="flex flex-col gap-[25px] rounded-[18px] bg-[linear-gradient(180deg,#1a1a1a,#1d1d1d)] p-[22px] pt-[26px] shadow-[12px_0_30px_-18px_rgb(0_0_0/0.7)]">
-              <div>
-                <Money value={balance.total + (range === "today" ? 0 : 1240)} className="block text-[44px] leading-none tracking-[-0.01em]" />
-                <div className="mt-[14px] text-[16px] leading-none text-[#bdbdbd]">Total balance</div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Money value={balance.total + (range === "today" ? 0 : 1240)} className="block text-[44px] leading-none tracking-[-0.01em] max-md:text-[38px]" />
+                  <div className="mt-[14px] text-[16px] leading-none text-[#bdbdbd]">Total balance</div>
+                </div>
+                <Link
+                  href="/wallet/add"
+                  className="mt-1 inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[8px] bg-teal px-3 text-[13px] text-[#14302d] transition-[filter] hover:brightness-110 md:hidden"
+                >
+                  <Plus className="size-4" /> Add
+                </Link>
               </div>
               <div className="grid gap-[16px] sm:grid-cols-2 lg:grid-cols-1">
                 <FlowTile icon={ArrowUp} label="Income" value={balance.income} share={balance.incomeShare} color="var(--teal)" />

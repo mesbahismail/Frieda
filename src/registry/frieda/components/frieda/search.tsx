@@ -22,7 +22,14 @@ type Result = {
   personId?: string
 }
 
-export function GlobalSearch({ className }: { className?: string }) {
+export function GlobalSearch({
+  className,
+  onClose,
+}: {
+  className?: string
+  /** Called when the search is dismissed (close button, Escape, tap outside) */
+  onClose?: () => void
+}) {
   const router = useRouter()
   const inputRef = React.useRef<HTMLInputElement>(null)
   const rootRef = React.useRef<HTMLDivElement>(null)
@@ -33,6 +40,10 @@ export function GlobalSearch({ className }: { className?: string }) {
   const transactions = useFrieda((s) => s.transactions)
   const documents = useFrieda((s) => s.documents)
   const people = useFrieda((s) => s.people)
+  const onCloseRef = React.useRef(onClose)
+  React.useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -43,7 +54,9 @@ export function GlobalSearch({ className }: { className?: string }) {
       }
     }
     function onClick(e: MouseEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+      if (rootRef.current?.contains(e.target as Node)) return
+      setOpen(false)
+      onCloseRef.current?.()
     }
     window.addEventListener("keydown", onKey)
     window.addEventListener("mousedown", onClick)
@@ -88,6 +101,7 @@ export function GlobalSearch({ className }: { className?: string }) {
     setOpen(false)
     setQuery("")
     inputRef.current?.blur()
+    onClose?.()
     router.push(result.href)
   }
 
@@ -105,6 +119,7 @@ export function GlobalSearch({ className }: { className?: string }) {
     } else if (e.key === "Escape") {
       setOpen(false)
       inputRef.current?.blur()
+      onClose?.()
     }
   }
 
@@ -120,6 +135,8 @@ export function GlobalSearch({ className }: { className?: string }) {
         <Search className="size-[18px] shrink-0 text-[#cfcfcf]" />
         <input
           ref={inputRef}
+          id="frieda-search"
+          enterKeyHint="search"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value)
@@ -142,6 +159,7 @@ export function GlobalSearch({ className }: { className?: string }) {
             onClick={() => {
               setQuery("")
               setOpen(false)
+              onClose?.()
             }}
             className="grid size-6 place-items-center rounded-md text-[#cfcfcf] hover:bg-white/10 hover:text-white"
           >

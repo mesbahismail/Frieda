@@ -29,9 +29,9 @@ export function PageHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <div className="mb-[22px] flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+    <div className="mb-[22px] flex flex-wrap items-center justify-between gap-x-4 gap-y-4 md:gap-x-6">
       <div className="min-w-0">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[14px] leading-5 text-[#a2a2a2]">
+        <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-[14px] leading-5 text-[#a2a2a2] md:flex">
           <Link href="/" className="transition-colors hover:text-white">
             Home
           </Link>
@@ -48,9 +48,9 @@ export function PageHeader({
             {current ?? title}
           </span>
         </nav>
-        <h1 className="mt-2 text-[30px] leading-[1.25] font-normal tracking-[-0.01em] text-white">{title}</h1>
+        <h1 className="text-[26px] leading-[1.25] font-normal tracking-[-0.01em] text-white md:mt-2 md:text-[30px]">{title}</h1>
       </div>
-      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 sm:gap-[18px]">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5 sm:gap-[18px]">{actions}</div>}
     </div>
   )
 }
@@ -194,10 +194,13 @@ export function DateRangeButton({ value, onChange, className }: {
       }
       setOpen(next)
     }}>
-      <PopoverPrimitive.Trigger className={cn(outlineAction, "max-w-full pr-3.5", className)}>
+      <PopoverPrimitive.Trigger
+        aria-label={`Date range: ${current.label} ${current.dates}`}
+        className={cn(outlineAction, "max-w-full pr-3.5 max-md:w-[38px] max-md:px-0", className)}
+      >
         <CalendarDays className="shrink-0 text-[#d9d9d9]" />
-        <span className="truncate">{current.label} {current.dates}</span>
-        <ChevronDown className={cn("!size-4 shrink-0 text-[#cfcfcf] transition-transform", open && "rotate-180")} />
+        <span className="truncate max-md:hidden">{current.label} {current.dates}</span>
+        <ChevronDown className={cn("!size-4 shrink-0 text-[#cfcfcf] transition-transform max-md:hidden", open && "rotate-180")} />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         {open && <div aria-hidden className="fixed inset-0 z-40 bg-black/20 backdrop-blur-[5px]" />}

@@ -528,7 +528,7 @@ function DocumentsView() {
               ))}
             </div>
             <DropdownMenu>
-              <DropdownMenuTrigger className={outlineAction}>
+              <DropdownMenuTrigger className={cn(outlineAction, "max-md:hidden")}>
                 <ArrowDownUp /> {preset?.label ?? "Custom"} <ChevronDown className="!size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-44">
@@ -540,8 +540,8 @@ function DocumentsView() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <button type="button" className={primaryAction} onClick={() => input.current?.click()}>
-              <Upload /> Upload new
+            <button type="button" className={cn(primaryAction, "max-md:w-[38px] max-md:px-0")} onClick={() => input.current?.click()}>
+              <Upload /> <span className="max-md:sr-only">Upload new</span>
             </button>
             <input ref={input} type="file" multiple accept={accepted} className="hidden" onChange={(e) => upload(e.target.files)} />
           </>

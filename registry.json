@@ -931,6 +931,10 @@
         {
           "path": "src/registry/frieda/components/frieda/doc-thumb.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "src/registry/frieda/components/frieda/flow.tsx",
+          "type": "registry:component"
         }
       ]
     },
@@ -1266,10 +1270,70 @@
       ]
     },
     {
+      "name": "add-money",
+      "type": "registry:block",
+      "title": "Add money",
+      "description": "Three-step Add money flow (method, amount, review) with card validation, fees, currency conversion and a success screen.",
+      "dependencies": [
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "checkbox",
+        "@frieda/app-shell"
+      ],
+      "files": [
+        {
+          "path": "src/registry/frieda/blocks/add-money/page.tsx",
+          "type": "registry:page",
+          "target": "app/(frieda)/wallet/add/page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "new-recipient",
+      "type": "registry:block",
+      "title": "New recipient",
+      "description": "Recipient form with title and country pickers, an avatar picker, bank details and a success screen.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@frieda/app-shell"
+      ],
+      "files": [
+        {
+          "path": "src/registry/frieda/blocks/new-recipient/page.tsx",
+          "type": "registry:page",
+          "target": "app/(frieda)/recipients/new/page.tsx"
+        }
+      ]
+    },
+    {
+      "name": "login",
+      "type": "registry:block",
+      "title": "Login",
+      "description": "Welcome back sign-in screen with username, password, Google sign-in and create-account links.",
+      "dependencies": [
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "@frieda/ui-kit"
+      ],
+      "files": [
+        {
+          "path": "src/registry/frieda/blocks/login/page.tsx",
+          "type": "registry:page",
+          "target": "app/login/page.tsx"
+        }
+      ]
+    },
+    {
       "name": "app",
       "type": "registry:item",
       "title": "Frieda — Finance Dashboard (Free)",
-      "description": "Free dark finance SaaS dashboard: 13 screens, AI assistant and support chat on chatcn, notifications, widgets and search. Everything is interactive and runs on mock data.",
+      "description": "Free dark finance SaaS dashboard: 16 screens, AI assistant and support chat on chatcn, notifications, widgets and search. Everything is interactive and runs on mock data.",
       "registryDependencies": [
         "@frieda/theme",
         "@frieda/font-poppins",
@@ -1290,7 +1354,10 @@
         "@frieda/rewards",
         "@frieda/settings",
         "@frieda/help",
-        "@frieda/tickets"
+        "@frieda/tickets",
+        "@frieda/add-money",
+        "@frieda/new-recipient",
+        "@frieda/login"
       ],
       "docs": "Wrap your root layout with <TooltipProvider> and add <Toaster theme=\"dark\" />. Add className=\"dark\" to <html>. See the README for the full layout.",
       "categories": [

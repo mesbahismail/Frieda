@@ -5,6 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { avatarSrc } from "@/registry/frieda/lib/data"
 import { initials } from "@/registry/frieda/lib/format"
+import { useFrieda } from "@/registry/frieda/lib/store"
 
 const tones = {
   teal: "bg-[#0f5d56]",
@@ -27,7 +28,9 @@ export function PersonAvatar({
   ring?: boolean
 }) {
   const [failedId, setFailedId] = React.useState<string | null>(null)
-  const failed = failedId === id
+  // People added in the app keep the picture they were given.
+  const picture = useFrieda((s) => s.people.find((p) => p.id === id)?.avatar) ?? id
+  const failed = failedId === picture
   return (
     <span
       className={cn(
@@ -44,9 +47,9 @@ export function PersonAvatar({
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- local SVG avatars
         <img
-          src={avatarSrc(id)}
+          src={avatarSrc(picture)}
           alt={name ?? ""}
-          onError={() => setFailedId(id)}
+          onError={() => setFailedId(picture)}
           className="absolute inset-x-0 bottom-0 h-[112%] w-full object-cover object-top"
           draggable={false}
         />

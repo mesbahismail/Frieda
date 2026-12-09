@@ -470,14 +470,15 @@ export function PairBars({
   const [hover, setHover] = React.useState<number | null>(null)
   const max = Math.max(...data.flatMap((d) => [d.expense, d.income])) * 1.18
   return (
-    <div className={cn("flex min-h-0 flex-1 flex-col", className)}>
+    // Narrow cards (phones) tighten the bar pairs so all months fit.
+    <div className={cn("@container flex min-h-0 flex-1 flex-col", className)}>
       <div className="relative min-h-0 flex-1">
         <GridLines count={7} />
         <div className="absolute inset-0 flex items-end justify-around">
           {data.map((d, i) => (
             <div
               key={d.month}
-              className="relative flex h-full items-end gap-[13px] px-2"
+              className="relative flex h-full items-end gap-[13px] px-2 @max-[360px]:gap-[5px] @max-[360px]:px-[3px]"
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}
             >
@@ -504,9 +505,9 @@ export function PairBars({
           ))}
         </div>
       </div>
-      <div className="mt-3 flex justify-around text-[14px] text-[#bdbdbd]">
+      <div className="mt-3 flex justify-around text-[14px] text-[#bdbdbd] @max-[360px]:text-[12px]">
         {data.map((d) => (
-          <span key={d.month} className="w-[46px] text-center">
+          <span key={d.month} className="w-[46px] text-center @max-[360px]:w-[31px]">
             {d.month}
           </span>
         ))}

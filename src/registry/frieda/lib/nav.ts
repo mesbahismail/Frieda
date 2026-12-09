@@ -36,3 +36,19 @@ export function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/"
   return pathname === href || pathname.startsWith(`${href}/`)
 }
+
+/** Sub-pages that show a back arrow + centered title on phones instead of the top bar. */
+export const flowPages: Record<string, { title: string; back: string }> = {
+  "/wallet/add": { title: "Add money", back: "/wallet" },
+  "/cards/new": { title: "Add new card", back: "/cards" },
+  "/recipients/new": { title: "New recipient", back: "/recipients" },
+}
+
+/** Page name shown in the middle of the phone top bar. */
+export function pageTitle(pathname: string) {
+  if (pathname.startsWith("/help/tickets")) return "My tickets"
+  const item = [...mainNav, ...secondaryNav]
+    .filter((n) => isActive(pathname, n.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]
+  return item?.label ?? "Frieda"
+}

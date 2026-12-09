@@ -24,7 +24,17 @@ export type Person = {
   favorite?: boolean
   /** Avatar backdrop. Defaults to Frieda teal. */
   tone?: "teal" | "purple"
+  /** Picture to show when it differs from the id (people added in the app) */
+  avatar?: string
 }
+
+/** Pictures offered when adding a recipient. */
+export const avatarChoices = [
+  "hafsa", "chaimae-mahfoud", "imane", "mona-adel", "ann-matic", "sarah", "hana-sato", "dana", "bella-samaan",
+  "yara-haddad", "eva-lindt", "diana-ruiz", "sofia-marin", "lara-voss", "farah-nasser", "carlos", "danny", "ahmed-halici",
+  "arnold-barzan", "brandon-philips", "chad-asmeer", "chris-bumford", "david-osei", "elias-karam", "felix-wong",
+  "karim-bennani", "omar-faris", "tom-becker", "zane-cooper",
+]
 
 export const people: Person[] = [
   { id: "ann-matic", name: "Ann Matic", addedAt: "2023-02-14" },

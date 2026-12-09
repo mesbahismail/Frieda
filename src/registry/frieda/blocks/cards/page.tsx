@@ -128,7 +128,7 @@ export default function CardsPage() {
           <>
             <DateRangeButton value={range} onChange={setRange} />
             <Link href="/cards/new" className={primaryAction}>
-              <Plus /> New card
+              <Plus /> New<span className="max-md:hidden"> card</span>
             </Link>
           </>
         }

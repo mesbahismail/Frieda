@@ -13,6 +13,7 @@ import {
   Plus,
   ReceiptText,
   RefreshCw,
+  Search,
   ShoppingCart,
   ThumbsDown,
   ThumbsUp,
@@ -25,7 +26,6 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { ChatComposer, ChatMessage, ChatProvider } from "@/components/ui/chat/chat"
 import { useAutoScroll } from "@/components/ui/chat/hooks"
-import { ChatConversationItem } from "@/components/ui/chat/layouts"
 import { validateFile } from "@/components/ui/chat/security"
 import type { ChatMessageData, ChatUser } from "@/components/ui/chat/types"
 import { avatarSrc, transactions, user } from "@/registry/frieda/lib/data"
@@ -432,8 +432,13 @@ export function AssistantPanel() {
       leading={header.leading}
       actions={
         active || view === "history" ? (
-          <button type="button" onClick={startNew} className={cn(primaryAction, "px-5 text-[17px]")}>
-            <Plus /> New
+          <button
+            type="button"
+            onClick={startNew}
+            // In a conversation phones get an icon-only button so the title fits.
+            className={cn(primaryAction, "px-5 text-[17px]", view !== "history" && "max-sm:w-[38px] max-sm:px-0")}
+          >
+            <Plus /> <span className={cn(view !== "history" && "max-sm:sr-only")}>New</span>
           </button>
         ) : (
           <button type="button" onClick={() => setView("history")} className={cn(panelButton, "text-[17px]")}>
@@ -444,27 +449,33 @@ export function AssistantPanel() {
     >
       <ChatProvider currentUser={me} theme="midnight" className="frieda-chat relative flex min-h-0 flex-1 flex-col">
         {view === "history" ? (
-          <div className="frieda-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-6 sm:px-[29px]">
+          <ul className="frieda-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-6 sm:px-[29px]">
             {conversations.map((c) => {
               const last = [...c.messages].reverse().find((m) => m.text)
               return (
-                <ChatConversationItem
-                  key={c.id}
-                  isActive={c.id === activeId}
-                  onClick={() => {
-                    setActiveId(c.id)
-                    setView("chat")
-                  }}
-                  convo={{
-                    id: c.id,
-                    title: c.title,
-                    lastMessage: last?.text,
-                    lastMessageTime: relative(c.updatedAt),
-                  }}
-                />
+                <li key={c.id} className="group/item">
+                  <button
+                    type="button"
+                    aria-current={c.id === activeId ? "true" : undefined}
+                    title={last?.text}
+                    onClick={() => {
+                      setActiveId(c.id)
+                      setView("chat")
+                    }}
+                    className="group flex w-full items-center gap-[18px] rounded-xl px-2 text-left transition-colors hover:bg-white/[0.03] aria-[current]:bg-white/[0.04]"
+                  >
+                    <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-[#4a4c4c] text-white transition-colors group-hover:bg-[#555858]">
+                      <Search className="size-6" strokeWidth={1.6} />
+                    </span>
+                    <span className="min-w-0 flex-1 border-b border-white/[0.08] py-[22px] group-last/item:border-transparent">
+                      <span className="block text-[14px] text-[#a9a9a9]">{stamp(c.updatedAt)}</span>
+                      <span className="mt-1.5 block truncate text-[18px] text-white">{c.title}</span>
+                    </span>
+                  </button>
+                </li>
               )
             })}
-          </div>
+          </ul>
         ) : active ? (
           <div ref={containerRef} className="frieda-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-16 sm:px-[37px]" role="log" aria-live="polite">
             <div className="flex flex-col gap-7">
@@ -490,7 +501,7 @@ export function AssistantPanel() {
         ) : (
           <div className="frieda-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-5 sm:px-[37px]">
             <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-              <FriedaMark variant="ring" className="size-[114px] shadow-[0_0_80px_rgb(21_224_204/0.25)]" />
+              <FriedaMark variant="ring" className="size-[114px] rounded-full shadow-[0_0_80px_rgb(21_224_204/0.25)]" />
               <h3 className="mt-8 text-[26px] leading-tight font-normal text-white sm:text-[30px]">Hi, How can I help you today?</h3>
             </div>
             <div className="flex flex-col gap-[15px] pb-4 sm:px-4">
@@ -546,10 +557,15 @@ function BackButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-function relative(ts: number) {
-  const diff = Date.now() - ts
-  if (diff < 60_000) return "now"
-  if (diff < 3_600_000) return `${Math.round(diff / 60_000)}m`
-  if (diff < 86_400_000) return `${Math.round(diff / 3_600_000)}h`
-  return `${Math.round(diff / 86_400_000)}d`
+/** "11:02, Yesterday" like the history design. */
+function stamp(ts: number) {
+  const d = new Date(ts)
+  const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+  const today = new Date()
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  const same = (a: Date, b: Date) => a.toDateString() === b.toDateString()
+  const day = same(d, today) ? "Today" : same(d, yesterday) ? "Yesterday" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  return `${time}, ${day}`
 }
+

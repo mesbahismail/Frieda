@@ -30,11 +30,11 @@ export default function WalletPage() {
         actions={
           <>
             <DateRangeButton value={range} onChange={setRange} />
-            <button type="button" className={primaryAction} onClick={() => dialog.open("add")}>
-              <Plus /> Add money
-            </button>
+            <Link href="/wallet/add" className={primaryAction}>
+              <Plus /> Add<span className="max-md:hidden"> money</span>
+            </Link>
             <button type="button" className={primaryAction} onClick={() => dialog.open("send")}>
-              <ArrowUpRight /> Send money
+              <ArrowUpRight /> Send<span className="max-md:hidden"> money</span>
             </button>
           </>
         }

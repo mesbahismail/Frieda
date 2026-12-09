@@ -96,3 +96,38 @@ export function initials(name: string) {
     .slice(0, 2)
     .toUpperCase()
 }
+
+// ─── Card forms ──────────────────────────────────────────────────────────────
+
+/** "4242424242424242" → "4242 4242 4242 4242" */
+export function formatCardNumber(value: string) {
+  return value
+    .replace(/\D/g, "")
+    .slice(0, 16)
+    .replace(/(\d{4})(?=\d)/g, "$1 ")
+}
+
+/** "0727" → "07/27" */
+export function formatExpiry(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 4)
+  return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits
+}
+
+export type CardErrors = Partial<Record<"name" | "number" | "expiry" | "cvc", string>>
+
+export function validateCard(
+  { name, number, expiry, cvc }: { name: string; number: string; expiry: string; cvc: string },
+  today: Date
+): CardErrors {
+  const errors: CardErrors = {}
+  if (name.trim().length < 2) errors.name = "Enter the name shown on the card"
+  if (number.replace(/\s/g, "").length !== 16) errors.number = "Card numbers have 16 digits"
+  const [mm, yy] = expiry.split("/").map(Number)
+  if (!mm || mm > 12 || yy === undefined || Number.isNaN(yy) || expiry.length !== 5) {
+    errors.expiry = "Use the MM/YY format"
+  } else if (2000 + yy < today.getFullYear() || (2000 + yy === today.getFullYear() && mm < today.getMonth() + 1)) {
+    errors.expiry = "This card has expired"
+  }
+  if (!/^\d{3,4}$/.test(cvc)) errors.cvc = "3 or 4 digits"
+  return errors
+}

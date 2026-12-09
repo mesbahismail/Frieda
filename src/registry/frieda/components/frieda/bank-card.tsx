@@ -143,12 +143,24 @@ export function CardCarousel({
   reveal?: boolean
 }) {
   const go = (dir: number) => onChange((active + dir + cards.length) % cards.length)
+  const swipe = React.useRef<number | null>(null)
   const arrow =
     "absolute top-1/2 z-10 grid size-[30px] -translate-y-1/2 place-items-center rounded-[9px] border border-white/30 bg-[#1f1f1f]/85 text-white shadow-[0_4px_20px_rgb(0_0_0/0.6)] backdrop-blur transition-colors hover:bg-[#1f1f1f] focus-visible:outline-2 focus-visible:outline-teal"
   return (
-    <div className="@container [--carousel-card-width:min(48cqw,343px)]">
+    <div className="@container">
+      {/* Container queries style descendants only, so the size variable lives one level down. */}
       <div
-        className="relative -mx-[22px]"
+        className="relative -mx-[22px] touch-pan-y [--carousel-card-width:min(48cqw,343px)] @max-[480px]:[--carousel-card-width:74cqw]"
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse") swipe.current = e.clientX
+        }}
+        onPointerUp={(e) => {
+          if (swipe.current === null) return
+          const dx = e.clientX - swipe.current
+          swipe.current = null
+          if (Math.abs(dx) > 40 && cards.length > 1) go(dx < 0 ? 1 : -1)
+        }}
+        onPointerCancel={() => (swipe.current = null)}
         role="region"
         aria-roledescription="carousel"
         aria-label="Bank cards"
@@ -189,18 +201,18 @@ export function CardCarousel({
         </div>
         {cards.length > 1 && (
           <div className="pointer-events-none absolute inset-0 z-10">
-            <span className="absolute inset-y-0 left-0 w-[18%] bg-gradient-to-r from-[#1e1e1e] to-transparent" />
-            <span className="absolute inset-y-0 right-0 w-[18%] bg-gradient-to-l from-[#1e1e1e] to-transparent" />
-            <button type="button" aria-label="Previous card" onClick={() => go(-1)} className={cn(arrow, "pointer-events-auto left-[22px]")}>
+            <span className="absolute inset-y-0 left-0 w-[18%] bg-gradient-to-r from-[#1e1e1e] to-transparent @max-[480px]:w-[8%]" />
+            <span className="absolute inset-y-0 right-0 w-[18%] bg-gradient-to-l from-[#1e1e1e] to-transparent @max-[480px]:w-[8%]" />
+            <button type="button" aria-label="Previous card" onClick={() => go(-1)} className={cn(arrow, "pointer-events-auto left-[22px] @max-[480px]:hidden")}>
               <ChevronLeft className="size-4" />
             </button>
-            <button type="button" aria-label="Next card" onClick={() => go(1)} className={cn(arrow, "pointer-events-auto right-[22px]")}>
+            <button type="button" aria-label="Next card" onClick={() => go(1)} className={cn(arrow, "pointer-events-auto right-[22px] @max-[480px]:hidden")}>
               <ChevronRight className="size-4" />
             </button>
           </div>
         )}
       </div>
-      <Dots count={cards.length} active={active} onSelect={onChange} className="mt-9" />
+      <Dots count={cards.length} active={active} onSelect={onChange} className="mt-9 @max-[480px]:mt-6" />
     </div>
   )
 }
